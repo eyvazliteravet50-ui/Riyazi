@@ -1,0 +1,6 @@
+{
+  "name": "Riyazi Motion — İnteraktiv Məsələ İzahı",
+  "description": "İşçi-hovuz, faiz, yaş, çay-qayıq və Eyler-Venn məsələlərinin addım-addım animasiyalı riyazi izahı.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

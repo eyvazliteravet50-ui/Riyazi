@@ -1,0 +1,680 @@
+import { ProblemPreset, QuizQuestion, TopicId } from '../types/math';
+
+export interface TopicMeta {
+  id: TopicId;
+  shortLabel: string;
+  title: string;
+  subtitle: string;
+  coreFormula: string;
+}
+
+export const TOPICS: TopicMeta[] = [
+  {
+    id: 'work-pool',
+    shortLabel: 'İşçi-Hovuz',
+    title: 'İşçi və Hovuz Məsələləri',
+    subtitle: 'Kranların dolma-boşalma sürəti, işçilərin birgə məhsuldarlığı və gecikməli iş rejimi.',
+    coreFormula: '1/t₁ + 1/t₂ − 1/t₃ = 1/T',
+  },
+  {
+    id: 'percentage',
+    shortLabel: 'Faiz',
+    title: 'Faiz, Endirim və Məhlul Məsələləri',
+    subtitle: 'Ardıcıl faiz dəyişmələri, tərs faiz tapılması və duz-su qarışıqlarının qatılığı.',
+    coreFormula: 'B_son = B₀ · (1 ± p₁/100) · (1 ± p₂/100)',
+  },
+  {
+    id: 'age',
+    shortLabel: 'Yaş',
+    title: 'Yaş Məsələləri və Zaman Oxu',
+    subtitle: 'Keçmiş, indi və gələcək zaman oxunda sabit yaş fərqi və dəyişən yaş nisbətləri.',
+    coreFormula: '|A(t) − B(t)| = sabit',
+  },
+  {
+    id: 'river-boat',
+    shortLabel: 'Çay-Qayıq',
+    title: 'Çay və Qayıq Məsələləri',
+    subtitle: 'Axın ilə və axına qarşı vektor sürətlər, gediş-gəliş orta sürəti və iki qayıq görüşü.',
+    coreFormula: 'v_axın = v_q + v_ç | v_əks = v_q − v_ç',
+  },
+  {
+    id: 'venn',
+    shortLabel: 'Eyler-Venn',
+    title: 'Eyler–Venn Diaqramı Məsələləri',
+    subtitle: 'Çoxluqların kəsişməsi, birləşməsi, daxiletmə-çıxarma prinsipi və 3-lü sistemlər.',
+    coreFormula: '|A ∪ B| = |A| + |B| − |A ∩ B|',
+  },
+  {
+    id: 'informatics',
+    shortLabel: 'Sorğular',
+    title: 'İnformatikada Sorğu Məsələləri',
+    subtitle: 'Axtarış sistemlərində məntiqi (&, |) sorğular və verilənlər bazası cədvəl filtrasiyası.',
+    coreFormula: '|A | B| = |A| + |B| − |A & B|',
+  },
+];
+
+export const PROBLEM_PRESETS: ProblemPreset[] = [
+  // 1. WORK - POOL
+  {
+    id: 'wp-1',
+    topic: 'work-pool',
+    title: 'İki kran: biri doldurur, digəri boşaldır',
+    difficulty: 'Asan',
+    statement:
+      '1-ci kran boş hovuzu təkbaşına 6 saata doldurur, 2-ci kran isə dolu hovuzu 12 saata boşaldır. Hər iki kran eyni anda açılarsa, boş hovuz neçə saata dolar?',
+    tip: 'Dolduran kran müsbət (+1/6), boşaldan kran mənfi (−1/12) sürətlə işləyir.',
+    config: {
+      topic: 'work-pool',
+      params: {
+        subtype: 'pool',
+        rateA: 6,
+        rateB: 12,
+        isBDrain: true,
+        rateC: 0,
+        isCDrain: false,
+        delayB: 0,
+        capacity: 120,
+      },
+    },
+  },
+  {
+    id: 'wp-2',
+    topic: 'work-pool',
+    title: 'Gecikməli qoşulan iki işçi',
+    difficulty: 'Orta',
+    statement:
+      '1-ci usta bir işi təkbaşına 10 günə, 2-ci usta isə 15 günə bitirir. 1-ci usta 4 gün tək işlədikdən sonra 2-ci usta da ona qoşulur. İş cəmi neçə günə tamamlanar?',
+    tip: 'Əvvəlcə 1-ci ustanın 4 gündə gördüyü payı (4/10) hesablayın, qalan hissəni birgə sürətə bölün.',
+    config: {
+      topic: 'work-pool',
+      params: {
+        subtype: 'workers',
+        rateA: 10,
+        rateB: 15,
+        isBDrain: false,
+        rateC: 0,
+        isCDrain: false,
+        delayB: 4,
+        capacity: 60,
+      },
+    },
+  },
+  {
+    id: 'wp-3',
+    topic: 'work-pool',
+    title: 'Üç kranlı mürəkkəb hovuz',
+    difficulty: 'Çətin',
+    statement:
+      '1-ci kran hovuzu 4 saata, 2-ci kran 6 saata doldurur. 3-cü kran isə dolu hovuzu 12 saata boşaldır. Üç kran birlikdə açılarsa, hovuz neçə saata dolar?',
+    tip: '1/4 + 1/6 − 1/12 ifadəsində ortaq məxrəc (12) seçərək 1 saatlıq payı tapın.',
+    config: {
+      topic: 'work-pool',
+      params: {
+        subtype: 'pool',
+        rateA: 4,
+        rateB: 6,
+        isBDrain: false,
+        rateC: 12,
+        isCDrain: true,
+        delayB: 0,
+        capacity: 120,
+      },
+    },
+  },
+
+  // 2. PERCENTAGE
+  {
+    id: 'pct-1',
+    topic: 'percentage',
+    title: 'Ardıcıl 20% artım və 20% endirim paradoksu',
+    difficulty: 'Asan',
+    statement:
+      '200 AZN-lik malın qiyməti əvvəlcə 20% artırıldı, daha sonra yeni qiymətə 20% endirim edildi. Malın son qiyməti neçə manat oldu və ilkin qiymətə görə necə dəyişdi?',
+    tip: '20% artıb 20% azalmaq əvvəlki qiyməti qaytarmır! İkinci endirim böyümüş 240 AZN-dən çıxılır.',
+    config: {
+      topic: 'percentage',
+      params: {
+        mode: 'sequential',
+        initialValue: 200,
+        pct1: 20,
+        pct2: -20,
+        mass1: 200,
+        conc1: 15,
+        mass2: 300,
+        conc2: 40,
+        finalValue: 153,
+      },
+    },
+  },
+  {
+    id: 'pct-2',
+    topic: 'percentage',
+    title: 'Duz-su məhlullarının qarışdırılması',
+    difficulty: 'Orta',
+    statement:
+      '200 qram 15%-li duz məhlulu ilə 300 qram 40%-li duz məhlulu qarışdırıldı. Alınan yeni məhlulun duzluluq faizi neçə olar?',
+    tip: 'Hər qabdakı təmiz duzu ayrı hesablayıb toplayın, sonra cəm duzu cəm məhlula bölün.',
+    config: {
+      topic: 'percentage',
+      params: {
+        mode: 'mixture',
+        initialValue: 200,
+        pct1: 20,
+        pct2: -20,
+        mass1: 200,
+        conc1: 15,
+        mass2: 300,
+        conc2: 40,
+        finalValue: 153,
+      },
+    },
+  },
+  {
+    id: 'pct-3',
+    topic: 'percentage',
+    title: 'Endirimdən əvvəlki qiymətin tapılması',
+    difficulty: 'Orta',
+    statement:
+      '15% endirimlə 153 AZN-ə satılan kitabın endirimdən əvvəlki ilkin qiyməti neçə manat idi?',
+    tip: '15% endirim o deməkdir ki, 153 AZN əslində ilkin qiymətin 85%-dir.',
+    config: {
+      topic: 'percentage',
+      params: {
+        mode: 'reverse',
+        initialValue: 180,
+        pct1: -15,
+        pct2: 0,
+        mass1: 200,
+        conc1: 15,
+        mass2: 300,
+        conc2: 40,
+        finalValue: 153,
+      },
+    },
+  },
+
+  // 3. AGE
+  {
+    id: 'age-1',
+    topic: 'age',
+    title: 'Ata və oğul: gələcəkdə 2 dəfə böyük',
+    difficulty: 'Asan',
+    statement:
+      'Hazırda atanın 36, oğlunun 12 yaşı var. Neçə il sonra atanın yaşı oğlunun yaşından düz 2 dəfə böyük olar?',
+    tip: 'Zaman oxunu irəli çəkdikcə 24 illik fərqin sabit qaldığını, nisbətin isə 3×-dan 2×-a endiyini izləyin.',
+    config: {
+      topic: 'age',
+      params: {
+        personAName: 'Ata',
+        personBName: 'Oğul',
+        ageA: 36,
+        ageB: 12,
+        ageC: 0,
+        shiftYears: 12,
+      },
+    },
+  },
+  {
+    id: 'age-2',
+    topic: 'age',
+    title: 'Keçmişə baxış: 4 il əvvəlki nisbət',
+    difficulty: 'Orta',
+    statement:
+      'İndi böyük qardaşın 22, kiçik qardaşın 10 yaşı var. 6 il əvvəl böyük qardaş kiçikdən neçə dəfə böyük idi?',
+    tip: 'Hər iki qardaşın yaşından eyni 6 ili çıxın; 12 illik fərq yenə qorunur.',
+    config: {
+      topic: 'age',
+      params: {
+        personAName: 'Böyük qardaş',
+        personBName: 'Kiçik qardaş',
+        ageA: 22,
+        ageB: 10,
+        ageC: 0,
+        shiftYears: -6,
+      },
+    },
+  },
+  {
+    id: 'age-3',
+    topic: 'age',
+    title: 'Üç nəfərin yaşları cəmi',
+    difficulty: 'Çətin',
+    statement:
+      'Ana (34 yaş) və iki övladının (10 və 6 yaş) hazırkı yaşları məlumdur. 5 il sonra üçünün birlikdə yaşları cəmi neçə olar?',
+    tip: '5 il sonra 3 nəfərin hər biri +5 yaş böyüdüyü üçün yaş cəmi 5 deyil, 3 × 5 = 15 il artır.',
+    config: {
+      topic: 'age',
+      params: {
+        personAName: 'Ana',
+        personBName: '1-ci övlad',
+        personCName: '2-ci övlad',
+        ageA: 34,
+        ageB: 10,
+        ageC: 6,
+        shiftYears: 5,
+      },
+    },
+  },
+
+  // 4. RIVER - BOAT
+  {
+    id: 'rb-1',
+    topic: 'river-boat',
+    title: 'Çayda gediş-gəliş (A-dan B-yə və geri)',
+    difficulty: 'Orta',
+    statement:
+      'Durğun sudakı sürəti 16 km/saat olan kater axma sürəti 4 km/saat olan çayda 60 km məsafəni gedib geri qayıtdı. Ümumi səfər neçə saat çəkdi?',
+    tip: 'Gedişdə sürət 16+4=20 km/s (3 saat), qayıdışda 16−4=12 km/s (5 saat) olur.',
+    config: {
+      topic: 'river-boat',
+      params: {
+        mode: 'round-trip',
+        distance: 60,
+        boatSpeed: 16,
+        riverSpeed: 4,
+        boat2Speed: 14,
+      },
+    },
+  },
+  {
+    id: 'rb-2',
+    topic: 'river-boat',
+    title: 'Axına qarşı hərəkət',
+    difficulty: 'Asan',
+    statement:
+      'Mühərriki durğun suda 18 km/saat sürət verən qayıq axma sürəti 3 km/saat olan çayda axına qarşı 45 km yolu neçə saata gedər?',
+    tip: 'Axına qarşı çay qayığı geri itələyir, buna görə sürətlər çıxılır.',
+    config: {
+      topic: 'river-boat',
+      params: {
+        mode: 'upstream',
+        distance: 45,
+        boatSpeed: 18,
+        riverSpeed: 3,
+        boat2Speed: 14,
+      },
+    },
+  },
+  {
+    id: 'rb-3',
+    topic: 'river-boat',
+    title: 'Qarşı-qarşıya üzən iki qayıq',
+    difficulty: 'Çətin',
+    statement:
+      'Aralarındakı məsafə 90 km olan iki limandan eyni anda durğun sudakı sürətləri 16 km/s və 14 km/s olan iki qayıq qarşı-qarşıya yola düşdü (çay 4 km/s). Neçə saatdan sonra görüşərlər?',
+    tip: 'Biri axınla (+4), digəri axına qarşı (−4) üzdüyü üçün yaxınlaşma sürətində çayın sürəti ixtisar gedir!',
+    config: {
+      topic: 'river-boat',
+      params: {
+        mode: 'two-boats',
+        distance: 90,
+        boatSpeed: 16,
+        riverSpeed: 4,
+        boat2Speed: 14,
+      },
+    },
+  },
+
+  // 5. VENN
+  {
+    id: 'venn-1',
+    topic: 'venn',
+    title: 'Sinifdə xarici dil seçimi (2 çoxluq)',
+    difficulty: 'Asan',
+    statement:
+      '40 nəfərlik sinifdə 22 şagird İngilis dili, 20 şagird Alman dili öyrənir. 6 şagird bu dillərdən heç birini öyrənmirsə, hər iki dili öyrənən neçə şagird var?',
+    tip: 'Əvvəl 40-dan kənardakı 6 nəfəri çıxın (34). Sonra 22+20=42 ilə 34-ün fərqi ortadakı kəsişməni verir.',
+    config: {
+      topic: 'venn',
+      params: {
+        setsCount: 2,
+        labelA: 'İngilis dili',
+        labelB: 'Alman dili',
+        labelC: 'Fransız dili',
+        totalU: 40,
+        countA: 22,
+        countB: 20,
+        neither: 6,
+        onlyA3: 10,
+        onlyB3: 8,
+        onlyC3: 6,
+        abOnly3: 4,
+        acOnly3: 3,
+        bcOnly3: 2,
+        abc3: 3,
+        neither3: 4,
+      },
+    },
+  },
+  {
+    id: 'venn-2',
+    topic: 'venn',
+    title: 'İdman bölmələri (heç biri olmayanlar = 0)',
+    difficulty: 'Orta',
+    statement:
+      '30 nəfərlik qrupda hər kəs ən azı bir idmanla məşğuldur. 18 nəfər üzgüçülüyə, 19 nəfər şahmata gedir. Yalnız üzgüçülüyə gedənlər neçə nəfərdir?',
+    tip: '18 + 19 − 30 = 7 nəfər hər ikisinə gedir. Yalnız üzgüçülük = 18 − 7 = 11.',
+    config: {
+      topic: 'venn',
+      params: {
+        setsCount: 2,
+        labelA: 'Üzgüçülük',
+        labelB: 'Şahmat',
+        labelC: 'Tennis',
+        totalU: 30,
+        countA: 18,
+        countB: 19,
+        neither: 0,
+        onlyA3: 10,
+        onlyB3: 8,
+        onlyC3: 6,
+        abOnly3: 4,
+        acOnly3: 3,
+        bcOnly3: 2,
+        abc3: 3,
+        neither3: 4,
+      },
+    },
+  },
+  {
+    id: 'venn-3',
+    topic: 'venn',
+    title: 'Üç fənn olimpiada qrupu (3 çoxluq)',
+    difficulty: 'Çətin',
+    statement:
+      '40 şagirdlik olimpiada düşərgəsində Riyaziyyat, Fizika və Kimya dərnəkləri var. Hər üçündə 3 nəfər, yalnız iki dərnəkdə uyğun olaraq 4, 3 və 2 nəfər, tək dərnəklərdə 10, 8, 6 nəfər var. 4 nəfər heç birinə yazılmayıb.',
+    tip: '3-lü Venn diaqramında mərkəz (3 nəfər) qurulandan sonra ikili və tək sahələr xaricə doğru hesablanır.',
+    config: {
+      topic: 'venn',
+      params: {
+        setsCount: 3,
+        labelA: 'Riyaziyyat',
+        labelB: 'Fizika',
+        labelC: 'Kimya',
+        totalU: 40,
+        countA: 20,
+        countB: 17,
+        neither: 4,
+        onlyA3: 10,
+        onlyB3: 8,
+        onlyC3: 6,
+        abOnly3: 4,
+        acOnly3: 3,
+        bcOnly3: 2,
+        abc3: 3,
+        neither3: 4,
+      },
+    },
+  },
+
+  // 6. INFORMATICS QUERIES
+  {
+    id: 'inf-1',
+    topic: 'informatics',
+    title: 'Axtarış sorğusu: 2 açar söz (VƏ / VƏ YA)',
+    difficulty: 'Asan',
+    statement:
+      'Axtarış sistemində "Bakı" sorğusu 260 min, "Gəncə" sorğusu 290 min, "Bakı | Gəncə" (VƏ YA) sorğusu isə 450 min səhifə tapdı. "Bakı & Gəncə" (VƏ) sorğusu neçə min səhifə tapar?',
+    tip: 'VƏ YA (|) birləşmədir, VƏ (&) isə kəsişmədir: (260 + 290) − 450.',
+    config: {
+      topic: 'informatics',
+      params: {
+        mode: 'search-2',
+        termA: 'Bakı',
+        termB: 'Gəncə',
+        termC: 'Şəki',
+        pagesA: 260,
+        pagesB: 290,
+        pagesUnionAB: 450,
+        pagesAB: 180,
+        pagesAC: 140,
+        pagesABC: 50,
+        logicOp: 'AND',
+        minScore: 85,
+        cityFilter: 'Bakı',
+        maxAge: 22,
+        negateCity: false,
+      },
+    },
+  },
+  {
+    id: 'inf-2',
+    topic: 'informatics',
+    title: 'Üç açar sözlü sorğu: A & (B | C)',
+    difficulty: 'Çətin',
+    statement:
+      'Axtarışda "Alqoritm & Proqram" = 180 min, "Alqoritm & Kod" = 140 min, hər üç sözün birlikdə ("Alqoritm & Proqram & Kod") nəticəsi isə 50 min səhifədir. "Alqoritm & (Proqram | Kod)" sorğusu neçə min səhifə verər?',
+    tip: 'Paylama qanunu ilə A & (B | C) = (A & B) + (A & C) − (A & B & C).',
+    config: {
+      topic: 'informatics',
+      params: {
+        mode: 'search-3',
+        termA: 'Alqoritm',
+        termB: 'Proqram',
+        termC: 'Kod',
+        pagesA: 260,
+        pagesB: 290,
+        pagesUnionAB: 450,
+        pagesAB: 180,
+        pagesAC: 140,
+        pagesABC: 50,
+        logicOp: 'AND',
+        minScore: 85,
+        cityFilter: 'Bakı',
+        maxAge: 22,
+        negateCity: false,
+      },
+    },
+  },
+  {
+    id: 'inf-3',
+    topic: 'informatics',
+    title: 'Verilənlər bazasında cədvəl sorğusu (AND / OR)',
+    difficulty: 'Orta',
+    statement:
+      '8 tələbədən ibarət verilənlər bazası cədvəlində "(Bal ≥ 85) AND (Şəhər = Bakı VƏ Yaş ≤ 22)" sorğusunu neçə yazı ödəyir? Operatoru OR-a dəyişib fərqi müşahidə edin.',
+    tip: 'AND (VƏ) zamanı hər iki şərt Doğru olmalıdır; OR (VƏ YA) zamanı ən azı biri Doğru olsa kifayətdir.',
+    config: {
+      topic: 'informatics',
+      params: {
+        mode: 'db-table',
+        termA: 'Bakı',
+        termB: 'Gəncə',
+        termC: 'Şəki',
+        pagesA: 260,
+        pagesB: 290,
+        pagesUnionAB: 450,
+        pagesAB: 180,
+        pagesAC: 140,
+        pagesABC: 50,
+        logicOp: 'AND',
+        minScore: 85,
+        cityFilter: 'Bakı',
+        maxAge: 22,
+        negateCity: false,
+      },
+    },
+  },
+];
+
+export const QUIZ_QUESTIONS: QuizQuestion[] = [
+  {
+    id: 'q1',
+    topic: 'work-pool',
+    difficulty: 'Asan',
+    question:
+      '1-ci boru boş çəni 4 saata doldurur, 2-ci boru isə dolu çəni 12 saata boşaldır. İkisi birlikdə açılarsa, çən neçə saata dolar?',
+    options: ['5 saat', '6 saat', '8 saat', '3 saat'],
+    correctIndex: 1,
+    shortProof: '1/4 − 1/12 = 3/12 − 1/12 = 2/12 = 1/6 ⇒ 6 saat.',
+    presetToExplain: {
+      topic: 'work-pool',
+      params: {
+        subtype: 'pool',
+        rateA: 4,
+        rateB: 12,
+        isBDrain: true,
+        rateC: 0,
+        isCDrain: false,
+        delayB: 0,
+        capacity: 120,
+      },
+    },
+  },
+  {
+    id: 'q2',
+    topic: 'percentage',
+    difficulty: 'Orta',
+    question:
+      'Ədədi əvvəlcə 50% artırıb, sonra alınan yeni ədədi 20% azaltsaq, ilkin ədəd necə dəyişər?',
+    options: ['30% artar', '20% artar', '10% azalar', 'Dəyişməz'],
+    correctIndex: 1,
+    shortProof: '100 × 1.5 = 150. Sonra 150 × 0.8 = 120 ⇒ +20% artım.',
+    presetToExplain: {
+      topic: 'percentage',
+      params: {
+        mode: 'sequential',
+        initialValue: 100,
+        pct1: 50,
+        pct2: -20,
+        mass1: 200,
+        conc1: 15,
+        mass2: 300,
+        conc2: 40,
+        finalValue: 120,
+      },
+    },
+  },
+  {
+    id: 'q3',
+    topic: 'age',
+    difficulty: 'Orta',
+    question:
+      'Ananın 32, qızının 8 yaşı var. Neçə il sonra ana qızından 3 dəfə böyük olar?',
+    options: ['2 il sonra', '4 il sonra', '6 il sonra', '8 il sonra'],
+    correctIndex: 1,
+    shortProof: '4 il sonra Ana = 36, Qızı = 12 olur (36 / 12 = 3 dəfə). Yaş fərqi (24) sabitdir.',
+    presetToExplain: {
+      topic: 'age',
+      params: {
+        personAName: 'Ana',
+        personBName: 'Qızı',
+        ageA: 32,
+        ageB: 8,
+        ageC: 0,
+        shiftYears: 4,
+      },
+    },
+  },
+  {
+    id: 'q4',
+    topic: 'river-boat',
+    difficulty: 'Orta',
+    question:
+      'Durğun suda sürəti 15 km/saat olan kater axma sürəti 5 km/saat olan çayda 40 km gedib geri qayıtdı. Bütün yol neçə saat çəkdi?',
+    options: ['5 saat', '6 saat', '5.33 saat', '4 saat'],
+    correctIndex: 1,
+    shortProof: 'Gediş: 40 / (15+5) = 2 saat. Qayıdış: 40 / (15−5) = 4 saat. Cəmi = 6 saat.',
+    presetToExplain: {
+      topic: 'river-boat',
+      params: {
+        mode: 'round-trip',
+        distance: 40,
+        boatSpeed: 15,
+        riverSpeed: 5,
+        boat2Speed: 14,
+      },
+    },
+  },
+  {
+    id: 'q5',
+    topic: 'venn',
+    difficulty: 'Asan',
+    question:
+      '35 nəfərlik qrupda 24 nəfər çay, 18 nəfər qəhvə içir. 3 nəfər heç birini içmirsə, hər ikisini içən neçə nəfərdir?',
+    options: ['7 nəfər', '10 nəfər', '12 nəfər', '8 nəfər'],
+    correctIndex: 1,
+    shortProof: 'Birləşmə = 35 − 3 = 32. Kəsişmə = (24 + 18) − 32 = 10 nəfər.',
+    presetToExplain: {
+      topic: 'venn',
+      params: {
+        setsCount: 2,
+        labelA: 'Çay içənlər',
+        labelB: 'Qəhvə içənlər',
+        labelC: 'Su',
+        totalU: 35,
+        countA: 24,
+        countB: 18,
+        neither: 3,
+        onlyA3: 10,
+        onlyB3: 8,
+        onlyC3: 6,
+        abOnly3: 4,
+        acOnly3: 3,
+        bcOnly3: 2,
+        abc3: 3,
+        neither3: 4,
+      },
+    },
+  },
+  {
+    id: 'q6',
+    topic: 'informatics',
+    difficulty: 'Orta',
+    question:
+      'Axtarış sistemində "Fizika" = 320 min, "Riyaziyyat" = 280 min, "Fizika | Riyaziyyat" = 490 min səhifə tapılmışdır. "Fizika & Riyaziyyat" sorğusu neçə min səhifə tapar?',
+    options: ['90 min', '110 min', '130 min', '150 min'],
+    correctIndex: 1,
+    shortProof: '320 + 280 − 490 = 600 − 490 = 110 min səhifə.',
+    presetToExplain: {
+      topic: 'informatics',
+      params: {
+        mode: 'search-2',
+        termA: 'Fizika',
+        termB: 'Riyaziyyat',
+        termC: 'Kimya',
+        pagesA: 320,
+        pagesB: 280,
+        pagesUnionAB: 490,
+        pagesAB: 180,
+        pagesAC: 140,
+        pagesABC: 50,
+        logicOp: 'AND',
+        minScore: 85,
+        cityFilter: 'Bakı',
+        maxAge: 22,
+        negateCity: false,
+      },
+    },
+  },
+  {
+    id: 'q7',
+    topic: 'informatics',
+    difficulty: 'Çətin',
+    question:
+      'Axtarışda "Məntiq & Test" = 210 min, "Məntiq & Suallar" = 160 min, "Məntiq & Test & Suallar" = 70 min olarsa, "Məntiq & (Test | Suallar)" sorğusu neçə min səhifə tapar?',
+    options: ['280 min', '300 min', '370 min', '230 min'],
+    correctIndex: 1,
+    shortProof: '210 + 160 − 70 = 370 − 70 = 300 min səhifə.',
+    presetToExplain: {
+      topic: 'informatics',
+      params: {
+        mode: 'search-3',
+        termA: 'Məntiq',
+        termB: 'Test',
+        termC: 'Suallar',
+        pagesA: 260,
+        pagesB: 290,
+        pagesUnionAB: 450,
+        pagesAB: 210,
+        pagesAC: 160,
+        pagesABC: 70,
+        logicOp: 'AND',
+        minScore: 85,
+        cityFilter: 'Bakı',
+        maxAge: 22,
+        negateCity: false,
+      },
+    },
+  },
+];
